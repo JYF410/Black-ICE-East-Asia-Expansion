@@ -9,9 +9,6 @@ ai_militia_templates/TRK = {
 		limit = {
 			NOT = { has_country_flag = ai_militia_template }
 			if = { limit = { check_variable = { ai_template_skip = 1 } } template_bypass = yes }
-			else = {
-				has_war = no
-			}
 		}
 		set_temp_variable = { ai_has_added_template = 1 }
 		set_country_flag = { flag = ai_militia_template value = 1 }
@@ -34,14 +31,14 @@ ai_militia_templates/TRK = {
 	}
 	else_if = {
 		limit = {
-			has_country_flag = { flag = ai_militia_template value = 2 }
+			has_country_flag = { flag = ai_militia_template value = 1 }
 			if = { limit = { check_variable = { ai_template_skip = 1 } } template_bypass = yes }
 			else = {
 				ai_has_engineer = yes  #必须先解锁工兵连科技
 			}
 		}
 		set_temp_variable = { ai_has_added_template = 1 }
-		set_country_flag = { flag = ai_militia_template value = 3 }
+		set_country_flag = { flag = ai_militia_template value = 2 }
 		division_template = {
 			name = "Militia Division"	
 			regiments = {
@@ -114,7 +111,7 @@ ai_infantry_templates/TRK = {
 			}
 		}
 		set_temp_variable = { ai_has_added_template = 1 }
-		modify_country_flag = { flag = ai_infantry_template value = 2 }	
+		modify_country_flag = { flag = ai_infantry_template value = 1 }	
 		division_template = {
 			name = "Infantry Division"	
 			regiments = {
@@ -172,10 +169,10 @@ ai_infantry_templates/TRK = {
 				infantry = { x = 2 y = 1 }
 				infantry = { x = 2 y = 2 }
 				
-				artillery_brigade_med = { x = 2 y = 0 }
-				artillery_brigade_med = { x = 2 y = 1 }
-				mountain_artillery_brigade = { x = 2 y = 2 }
-				mountain_artillery_brigade = { x = 2 y = 3 }
+				artillery_brigade_med = { x = 3 y = 0 }
+				artillery_brigade_med = { x = 3 y = 1 }
+				mountain_artillery_brigade = { x = 3 y = 2 }
+				mountain_artillery_brigade = { x = 3 y = 3 }
 			}
 			support = {
 				DIV_HQ_car = { x = 0 y = 0 }
@@ -190,7 +187,7 @@ ai_infantry_templates/TRK = {
 			}
 		}
 	}
-	ai_heavy_infantry_templates = yes
+	ai_infantry_templates = yes
 }
 ai_light_armor_templates/TRK = {
 	ai_light_armor_templates = yes
@@ -198,6 +195,7 @@ ai_light_armor_templates/TRK = {
 	add_to_temp_array = { num_valid_templates = 1 }
 	if = {  #半摩托化坦克师
 		limit = {
+			NOT = { has_country_flag = ai_light_armor_template }
 			if = { limit = { check_variable = { ai_template_skip = 1 } } template_bypass = yes }
 			else = {	
 				ai_has_semi_motorized = yes
@@ -313,7 +311,7 @@ ai_light_armor_templates/TRK = {
 			support = {
 				DIV_HQ_mech = { x = 0 y = 0 }
 				recon_mech = { x = 0 y = 1 }
-				combat_engineer_mech = { x = 0 y = 2 }
+				engineer_mech = { x = 0 y = 2 }
 				maintenance_company_arm = { x = 0 y = 3 }
 				logistics_company_mech = { x = 0 y = 4 }
 

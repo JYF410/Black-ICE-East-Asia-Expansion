@@ -1,4 +1,4 @@
-version="1.2"
+version="1.3"
 tags={
 	"Gameplay"
 	"Military"
@@ -9,6 +9,7 @@ dependencies={
 	"BlackICE CN"
 	"Blackice HOI IV TEST"
 	"Black Ice TEST CN"
+	"黑冰：朝鲜半岛拓展"
 }
 name="黑冰：东亚补充 Black ICE Asia Expand"
 picture="thumbnail.png"

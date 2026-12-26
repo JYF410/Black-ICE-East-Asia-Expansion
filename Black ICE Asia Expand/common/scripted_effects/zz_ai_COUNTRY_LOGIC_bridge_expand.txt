@@ -1,0 +1,31 @@
+# BlackICE 的 ai_update_country_logic 通过 ai_logic/<TAG> 分发。
+# 本扩展与朝鲜半岛扩展把实现写成了 d_ai_logic/<TAG>，这里补上实际入口。
+ai_logic/PAK = {
+	d_ai_logic/PAK = yes
+}
+
+ai_logic/TRK = {
+	d_ai_logic/TRK = yes
+}
+
+ai_logic/SIB = {
+	d_ai_logic/SIB = yes
+}
+
+ai_logic/KOR = {
+	d_ai_logic/KOR = yes
+}
+
+# KOR 的脚本仍会调用三个当前版本未定义的编制/舰种效果。
+# 用空实现拦截，避免一次调用链中的无效效果影响其余已存在的角色。
+ai_light_infantry_templates/KOR = {
+	set_temp_variable = { ai_kor_compat_noop = 0 }
+}
+
+ai_heavy_infantry_templates/KOR = {
+	set_temp_variable = { ai_kor_compat_noop = 0 }
+}
+
+ai_naval_CV/KOR = {
+	set_temp_variable = { ai_kor_compat_noop = 0 }
+}
