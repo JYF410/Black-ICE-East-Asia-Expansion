@@ -74,6 +74,11 @@ d_ai_logic/LUU = {
 ##巴基斯坦##
 d_ai_logic/PAK = {  
 	#set_temp_variable = { ai_template_skip = 1 }
+	#旧存档不会重新读取国家历史：补上 BlackICE 空军启动旗标，让 ai_research_fix 正常发放战斗机科技。
+	if = {
+		limit = { NOT = { has_country_flag = ai_start_air_production } }
+		set_country_flag = ai_start_air_production
+	}
 	if = {
 		limit = {
 			check_variable = { ai_ignore_templates = 0 }
@@ -147,12 +152,82 @@ d_ai_logic/PAK = {
 		}
 		ai_update_ship_production = yes
 	}
+	#空军生产策略
+	if = {
+		limit = {
+			check_variable = { ai_ignore_air_production = 0 }
+		}
+		############################## BUILD PLANE STRATEGIES #############################
+		################# 只有当AI拥有航空装备和必要的标志时，这些才会被应用 ##################
+		#旧版本历史曾预置 ai_production/fighter_equipment；它是 ai_check_allowed_air_production 的产物旗标。
+		#若旗标在但生产数组中不在，先清掉旗标，让 BlackICE 本次检查重新建数组并正确生成生产权重。
+		if = {
+			limit = {
+				has_country_flag = ai_production/fighter_equipment
+				NOT = { is_in_array = { ai_air_production = token:fighter_equipment } }
+			}
+			clr_country_flag = ai_production/fighter_equipment
+		}
+		set_temp_variable = { RATIO@fighter_equipment 				= 500 } #战斗机
+		set_temp_variable = { RATIO@fighter_alt_equipment 			= 200 } #轻型战斗机
+		set_temp_variable = { RATIO@interceptor_equipment 			=   0 } #截击机
+		set_temp_variable = { RATIO@mr_fighter_equipment 			=   0 } #多用途战斗机
+		set_temp_variable = { RATIO@heavy_fighter_equipment 		=   0 } #重型战斗机
+		set_temp_variable = { RATIO@CAS_equipment 					=  50 } #近距支援机
+		set_temp_variable = { RATIO@twin_cas_equipment 				=   0 } #重型近距支援机
+		set_temp_variable = { RATIO@nav_bomber_equipment 			=   0 } #海军轰炸机
+		set_temp_variable = { RATIO@tac_bomber_equipment 			=   0 } #战术轰炸机
+		set_temp_variable = { RATIO@light_bomber_equipment 			=   0 } #轻型轰炸机
+		set_temp_variable = { RATIO@fast_bomber_equipment 			=   0 } #快速轰炸机
+		set_temp_variable = { RATIO@quad_engine_bomber_equipment 	=   0 } #战略轰炸机
+		### FIGHTER TARGET 
+		set_temp_variable = { ai_fighter_target_buffer = 500 }
+		set_temp_variable = { max_enemy_fighter_ratio = 3.0 }
+		if = { 
+			limit = { check_variable = { FIGHTER_WEIGHT^num = 0 } }
+			clear_array = FIGHTER_WEIGHT
+			add_to_array = { FIGHTER_WEIGHT = 1.00 } 	#-- fighter_equipment
+			add_to_array = { FIGHTER_WEIGHT = 0.80 } 	#-- interceptor_equipment
+			add_to_array = { FIGHTER_WEIGHT = 0.70 } 	#-- mr_fighter_equipment
+			add_to_array = { FIGHTER_WEIGHT = 1.20 } 	#-- heavy_fighter_equipment
+			add_to_array = { FIGHTER_WEIGHT = 1.00 } 	#-- fighter_alt_equipment
+			add_to_array = { FIGHTER_WEIGHT = 1.50 } 	#-- jet_fighter_equipment
+		}
+		#这些数值决定了AI在每个战略区域想要的战斗机类型数量；其规模由“matching_states/num_region_states”决定。
+		add_to_temp_array = { REGION_FIGHTER_NEED = 200 } 	#-- home area
+		add_to_temp_array = { REGION_FIGHTER_NEED = 150 } 	#-- core
+		add_to_temp_array = { REGION_FIGHTER_NEED = 75 } 	#-- owned & controlled 
+		add_to_temp_array = { REGION_FIGHTER_NEED = 50 } 	#-- only controlled
+		### 额外战斗机生产聚焦
+		set_temp_variable = { enable_ratio = 1.2 } #如果低于这个比例，就增加战斗机的生产
+		set_temp_variable = { minimum_ratio = 0.5 } #在这个比例下，达到了最大额外产量，如下所列：
+		#这些数值会在启用值和最大值之间进行缩放
+		add_to_temp_array = { MAX_EXTRA_FIGHTER_RATIO_MULT = 2.00 } 	#-- fighter_equipment
+		add_to_temp_array = { MAX_EXTRA_FIGHTER_RATIO_MULT = 0.00 } 	#-- interceptor_equipment
+		add_to_temp_array = { MAX_EXTRA_FIGHTER_RATIO_MULT = 0.00 } 	#-- mr_fighter_equipment
+		add_to_temp_array = { MAX_EXTRA_FIGHTER_RATIO_MULT = 0.00 } 	#-- heavy_fighter_equipment
+		add_to_temp_array = { MAX_EXTRA_FIGHTER_RATIO_MULT = 2.00 } 	#-- fighter_alt_equipment
+		add_to_temp_array = { MAX_EXTRA_FIGHTER_RATIO_MULT = 0.00 } 	#-- jet_fighter_equipment
+		##--- MISC
+		if = {
+			limit = {
+				NOT = { has_country_flag = ai_tech/fighter_alt_equipment } #Yak-1 coincides with Lagg-1
+			}
+			add_to_temp_variable = { RATIO@fighter_equipment = -50 }
+		}
+		ai_update_air_production = yes
+	}
 	ai_templates_on_end_effect = yes
 }
 
 ##突厥斯坦##
 d_ai_logic/TRK = {  
 	#set_temp_variable = { ai_template_skip = 1 }
+	#旧存档不会重新读取国家历史：补上 BlackICE 空军启动旗标，让 ai_research_fix 正常发放战斗机科技。
+	if = {
+		limit = { NOT = { has_country_flag = ai_start_air_production } }
+		set_country_flag = ai_start_air_production
+	}
 	if = {
 		limit = {
 			check_variable = { ai_ignore_templates = 0 }
@@ -193,6 +268,71 @@ d_ai_logic/TRK = {
 				BASE@role_light_armor = 10
 			}
 		}
+	}
+	#空军生产策略
+	if = {
+		limit = {
+			check_variable = { ai_ignore_air_production = 0 }
+		}
+		############################## BUILD PLANE STRATEGIES #############################
+		################# 只有当AI拥有航空装备和必要的标志时，这些才会被应用 ##################
+		#旧版本历史曾预置 ai_production/fighter_equipment；它是 ai_check_allowed_air_production 的产物旗标。
+		#若旗标在但生产数组中不在，先清掉旗标，让 BlackICE 本次检查重新建数组并正确生成生产权重。
+		if = {
+			limit = {
+				has_country_flag = ai_production/fighter_equipment
+				NOT = { is_in_array = { ai_air_production = token:fighter_equipment } }
+			}
+			clr_country_flag = ai_production/fighter_equipment
+		}
+		set_temp_variable = { RATIO@fighter_equipment 				= 500 } #战斗机
+		set_temp_variable = { RATIO@fighter_alt_equipment 			= 200 } #轻型战斗机
+		set_temp_variable = { RATIO@interceptor_equipment 			=   0 } #截击机
+		set_temp_variable = { RATIO@mr_fighter_equipment 			=   0 } #多用途战斗机
+		set_temp_variable = { RATIO@heavy_fighter_equipment 		=   0 } #重型战斗机
+		set_temp_variable = { RATIO@CAS_equipment 					=  50 } #近距支援机
+		set_temp_variable = { RATIO@twin_cas_equipment 				=   0 } #重型近距支援机
+		set_temp_variable = { RATIO@nav_bomber_equipment 			=   0 } #海军轰炸机
+		set_temp_variable = { RATIO@tac_bomber_equipment 			=   0 } #战术轰炸机
+		set_temp_variable = { RATIO@light_bomber_equipment 			=   0 } #轻型轰炸机
+		set_temp_variable = { RATIO@fast_bomber_equipment 			=   0 } #快速轰炸机
+		set_temp_variable = { RATIO@quad_engine_bomber_equipment 	=   0 } #战略轰炸机
+		### FIGHTER TARGET 
+		set_temp_variable = { ai_fighter_target_buffer = 500 }
+		set_temp_variable = { max_enemy_fighter_ratio = 3.0 }
+		if = { 
+			limit = { check_variable = { FIGHTER_WEIGHT^num = 0 } }
+			clear_array = FIGHTER_WEIGHT
+			add_to_array = { FIGHTER_WEIGHT = 1.00 } 	#-- fighter_equipment
+			add_to_array = { FIGHTER_WEIGHT = 0.80 } 	#-- interceptor_equipment
+			add_to_array = { FIGHTER_WEIGHT = 0.70 } 	#-- mr_fighter_equipment
+			add_to_array = { FIGHTER_WEIGHT = 1.20 } 	#-- heavy_fighter_equipment
+			add_to_array = { FIGHTER_WEIGHT = 1.00 } 	#-- fighter_alt_equipment
+			add_to_array = { FIGHTER_WEIGHT = 1.50 } 	#-- jet_fighter_equipment
+		}
+		#这些数值决定了AI在每个战略区域想要的战斗机类型数量；其规模由“matching_states/num_region_states”决定。
+		add_to_temp_array = { REGION_FIGHTER_NEED = 200 } 	#-- home area
+		add_to_temp_array = { REGION_FIGHTER_NEED = 150 } 	#-- core
+		add_to_temp_array = { REGION_FIGHTER_NEED = 75 } 	#-- owned & controlled 
+		add_to_temp_array = { REGION_FIGHTER_NEED = 50 } 	#-- only controlled
+		### 额外战斗机生产聚焦
+		set_temp_variable = { enable_ratio = 1.2 } #如果低于这个比例，就增加战斗机的生产
+		set_temp_variable = { minimum_ratio = 0.5 } #在这个比例下，达到了最大额外产量，如下所列：
+		#这些数值会在启用值和最大值之间进行缩放
+		add_to_temp_array = { MAX_EXTRA_FIGHTER_RATIO_MULT = 2.00 } 	#-- fighter_equipment
+		add_to_temp_array = { MAX_EXTRA_FIGHTER_RATIO_MULT = 0.00 } 	#-- interceptor_equipment
+		add_to_temp_array = { MAX_EXTRA_FIGHTER_RATIO_MULT = 0.00 } 	#-- mr_fighter_equipment
+		add_to_temp_array = { MAX_EXTRA_FIGHTER_RATIO_MULT = 0.00 } 	#-- heavy_fighter_equipment
+		add_to_temp_array = { MAX_EXTRA_FIGHTER_RATIO_MULT = 2.00 } 	#-- fighter_alt_equipment
+		add_to_temp_array = { MAX_EXTRA_FIGHTER_RATIO_MULT = 0.00 } 	#-- jet_fighter_equipment
+		##--- MISC
+		if = {
+			limit = {
+				NOT = { has_country_flag = ai_tech/fighter_alt_equipment } #Yak-1 coincides with Lagg-1
+			}
+			add_to_temp_variable = { RATIO@fighter_equipment = -50 }
+		}
+		ai_update_air_production = yes
 	}
 	ai_templates_on_end_effect = yes
 }

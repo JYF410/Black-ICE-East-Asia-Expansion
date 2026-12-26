@@ -5,7 +5,9 @@ oob = ""
 set_convoys = 3
 
 set_country_flag = ai_country_logic #启用AI调度，加载d_ai_logic/TAG
-set_country_flag = ai_has_air_production #启用AI飞机生产，加载位置common\ai_strategy\_ai_AIR_PRODUCTION_strategies.txt
+#空军自动生产入口：让 BlackICE 的 ai_research_fix 为 AI TRK 解锁战斗机科技并建造飞机装配厂。
+#ai_has_air_production 和 ai_production/fighter_equipment 是系统计算后的结果旗标，不能在这里预置。
+set_country_flag = ai_start_air_production
 
 # Starting tech
 set_technology = {
